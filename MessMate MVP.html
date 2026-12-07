@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MessMate MVP</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#16213e;--mute:#5b6478;--acc:#ff5a5f;--ok:#1f9d6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1730;--card:#1b2748;--ink:#eef1fb;--mute:#a4adc6}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font-family:Calibri,Arial,sans-serif;padding:16px;max-width:560px;margin:auto}
+h1{font-size:24px;margin:4px 0}h2{font-size:15px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;padding:10px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(128,128,128,.2)}.row:first-of-type{border-top:0}
+.t{font-weight:700}.s{color:var(--mute);font-size:14px}
+.sw{display:flex;border-radius:10px;overflow:hidden;border:2px solid var(--ink)}.sw button{border:0;padding:8px 12px;font-size:14px;font-weight:700;background:transparent;color:var(--ink)}
+.sw .eat.on{background:var(--ok);color:#fff}.sw .skip.on{background:var(--acc);color:#fff}
+.big{font-size:40px;font-weight:700}.pill{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.bar{height:14px;background:rgba(128,128,128,.25);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.hide{display:none}
+</style></head><body>
+<h1>🍽 MessMate</h1><div class="s">Demo · Block A hostel · 400 students</div>
+<div class="tabs"><button id="tS" class="on">Student</button><button id="tM">Mess manager</button></div>
+
+<div id="vS"><div class="card"><h2>Tomorrow's meals</h2><div class="s" style="margin-bottom:6px">Confirm before cutoff <span class="pill" id="cd">--</span></div><div id="meals"></div></div>
+<div class="card"><h2>Your impact</h2><div class="s">Meals skipped on time: <b id="mine">0</b> · Credit earned: <b id="cr">₹0</b></div></div></div>
+
+<div id="vM" class="hide"><div class="card"><h2>Tomorrow's dinner</h2><div class="big" id="head">0</div><div class="s">students confirmed of 400 · cook for <b id="cook">0</b> (incl. 5% buffer)</div>
+<div class="bar" style="margin:10px 0"><i id="bf" style="width:0"></i></div></div>
+<div class="card"><h2>Waste avoided</h2><div class="big" id="saved">0</div><div class="s">plates not cooked vs. fixed-headcount cooking · ≈ <b id="rs">₹0</b> saved/day</div></div></div>
+
+<script>
+var M=["Breakfast","Lunch","Dinner"],st=[1,1,1],base=[112,96,150],$=function(i){return document.getElementById(i)};
+function draw(){var h="";M.forEach(function(m,i){h+='<div class="row"><div><div class="t">'+m+'</div><div class="s">'+(i==2?"7:30 – 9:00 pm":i==1?"1:00 – 2:30 pm":"7:30 – 9:00 am")+'</div></div><div class="sw"><button class="eat '+(st[i]?"on":"")+'" onclick="set('+i+',1)">Eating</button><button class="skip '+(st[i]?"":"on")+'" onclick="set('+i+',0)">Skip</button></div></div>'});$("meals").innerHTML=h;
+var sk=st.filter(function(x){return!x}).length;$("mine").textContent=sk;$("cr").textContent="₹"+sk*20;
+var conf=262+(st[2]?1:0);$("head").textContent=conf;$("cook").textContent=Math.ceil(conf*1.05);$("bf").style.width=conf/4+"%";
+var sv=400-Math.ceil(conf*1.05);$("saved").textContent=sv;$("rs").textContent="₹"+sv*35}
+function set(i,v){st[i]=v;draw()}
+$("tS").onclick=function(){$("vS").className="";$("vM").className="hide";$("tS").className="on";$("tM").className=""};
+$("tM").onclick=function(){$("vM").className="";$("vS").className="hide";$("tM").className="on";$("tS").className="";draw()};
+var left=4*3600+12*60;setInterval(function(){left--;var h=Math.floor(left/3600),m=Math.floor(left%3600/60);$("cd").textContent=h+"h "+m+"m left"},1000);draw();
+</script></body></html>
